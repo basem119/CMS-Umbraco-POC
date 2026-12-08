@@ -1,0 +1,124 @@
+@let homeState = home();
+
+@switch (homeState.status) {
+  @case ('loading') {
+    <div class="hero hero--loading"><app-loading /></div>
+  }
+  @case ('error') {
+    <div class="container section">
+      <app-message-panel
+        kind="error"
+        title="The home page could not be loaded"
+        [message]="homeState.error.message"
+        [retryable]="true"
+        (retry)="retry()"
+      />
+    </div>
+  }
+  @case ('success') {
+    @let page = homeState.data;
+    <section class="hero" [style.background-image]="page.heroImage ? 'url(' + page.heroImage.url + ')' : null">
+      <div class="hero__overlay"></div>
+      <div class="container hero__content">
+        <span class="eyebrow hero__eyebrow">Headless CMS · Umbraco + Angular</span>
+        <h1>{{ page.title }}</h1>
+        @if (page.description) {
+          <p>{{ page.description }}</p>
+        }
+        <div class="hero__actions">
+          <a routerLink="/articles" class="btn">Browse articles</a>
+          <a routerLink="/categories" class="btn btn--ghost">Explore categories</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="container source-bar">
+      <app-content-source contentType="homePage" [apiUrl]="homeApiUrl" />
+    </div>
+
+    <section class="container section">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Editor's picks</span>
+          <h2>Featured articles</h2>
+        </div>
+      </div>
+      @if (page.featuredArticles.length) {
+        <div class="grid grid--2">
+          @for (article of page.featuredArticles; track article.id) {
+            <app-article-card [article]="article" variant="featured" />
+          }
+        </div>
+      } @else {
+        <app-message-panel
+          title="No featured articles"
+          message="Pick articles in the “Featured Articles” property of the Home node in Umbraco."
+        />
+      }
+    </section>
+  }
+}
+
+<section class="container section section--tight">
+  <div class="section-header">
+    <div>
+      <span class="eyebrow">Just published</span>
+      <h2>Latest articles</h2>
+    </div>
+    <a routerLink="/articles">All articles →</a>
+  </div>
+  @let latestState = latest();
+  @switch (latestState.status) {
+    @case ('loading') {
+      <app-loading message="Loading latest articles…" />
+    }
+    @case ('error') {
+      <app-message-panel kind="error" title="Articles unavailable" [message]="latestState.error.message" />
+    }
+    @case ('success') {
+      @if (latestState.data.items.length) {
+        <div class="grid">
+          @for (article of latestState.data.items; track article.id) {
+            <app-article-card [article]="article" />
+          }
+        </div>
+      } @else {
+        <app-message-panel title="No articles published yet" message="Publish an Article in Umbraco and it will appear here." />
+      }
+    }
+  }
+</section>
+
+<section class="container section section--tight">
+  <div class="section-header">
+    <div>
+      <span class="eyebrow">Browse by topic</span>
+      <h2>Categories</h2>
+    </div>
+    <a routerLink="/categories">All categories →</a>
+  </div>
+  @let categoryState = categories();
+  @switch (categoryState.status) {
+    @case ('loading') {
+      <app-loading message="Loading categories…" />
+    }
+    @case ('error') {
+      <app-message-panel kind="error" title="Categories unavailable" [message]="categoryState.error.message" />
+    }
+    @case ('success') {
+      @if (categoryState.data.length) {
+        <div class="topics">
+          @for (category of categoryState.data; track category.id) {
+            <a class="topic" [routerLink]="['/categories', category.slug]">
+              <h3>{{ category.name }}</h3>
+              <p>{{ category.description }}</p>
+              <span class="topic__link">View articles →</span>
+            </a>
+          }
+        </div>
+      } @else {
+        <app-message-panel title="No categories yet" />
+      }
+    }
+  }
+</section>

@@ -1,0 +1,93 @@
+<header class="container page-header">
+  <span class="eyebrow">Document Type: category</span>
+  <h1>Categories</h1>
+  <p>Topics managed in Umbraco. Select a category to see the articles that reference it.</p>
+</header>
+
+<section class="container section">
+  @let state = categories();
+  @switch (state.status) {
+    @case ('loading') {
+      <app-loading message="Loading categories…" />
+    }
+    @case ('error') {
+      <app-message-panel
+        kind="error"
+        title="Categories could not be loaded"
+        [message]="state.error.message"
+        [retryable]="true"
+        (retry)="retry()"
+      />
+    }
+    @case ('success') {
+      @if (state.data.length) {
+        <div class="categories" role="list">
+          @for (category of state.data; track category.id) {
+            <a
+              role="listitem"
+              class="category"
+              [class.category--active]="selected()?.id === category.id"
+              [routerLink]="['/categories', category.slug]"
+              [attr.aria-current]="selected()?.id === category.id ? 'page' : null"
+            >
+              <h2>{{ category.name }}</h2>
+              @if (category.description) {
+                <p>{{ category.description }}</p>
+              }
+            </a>
+          }
+        </div>
+      } @else {
+        <app-message-panel
+          title="No categories published yet"
+          message="Create a Category under Home › Categories in Umbraco and publish it."
+        />
+      }
+    }
+  }
+</section>
+
+@if (slug()) {
+  <section class="container section results">
+    @let category = selected();
+    @if (category === undefined) {
+      <app-message-panel kind="error" title="Category not found" message="This category does not exist or is not published.">
+        <a routerLink="/categories" class="btn btn--outline back">Show all categories</a>
+      </app-message-panel>
+    } @else if (category) {
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">Category</span>
+          <h2>Articles in {{ category.name }}</h2>
+        </div>
+        <a routerLink="/categories">Clear selection ✕</a>
+      </div>
+
+      @let articleState = articles();
+      @if (articleState) {
+        @switch (articleState.status) {
+          @case ('loading') {
+            <app-loading message="Loading articles…" />
+          }
+          @case ('error') {
+            <app-message-panel kind="error" title="Articles could not be loaded" [message]="articleState.error.message" />
+          }
+          @case ('success') {
+            @if (articleState.data.items.length) {
+              <div class="grid">
+                @for (article of articleState.data.items; track article.id) {
+                  <app-article-card [article]="article" />
+                }
+              </div>
+            } @else {
+              <app-message-panel
+                title="No articles in this category yet"
+                message="Publish an Article whose Category property points to this category."
+              />
+            }
+          }
+        }
+      }
+    }
+  </section>
+}

@@ -1,0 +1,25 @@
+# Repository-wide ignores. Backend and frontend have their own, more specific .gitignore files:
+#   backend/UmbracoHeadless/.gitignore   (bin/obj, SQLite database, Examine indexes, logs, media)
+#   frontend/umbraco-headless-ui/.gitignore   (node_modules, dist, .angular cache)
+
+# IDE / OS
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# Local secrets and overrides (secrets live in `dotnet user-secrets`, never in the repo)
+*.local.json
+appsettings.Local.json
+.env
+.env.*
+
+# State written by scripts/e2e-publish-test.ps1
+scripts/.e2e-article-key
+
+# Unrelated scratch project that pre-existed in this folder (not part of the POC)
+/POC_v1/

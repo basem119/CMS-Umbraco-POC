@@ -1,0 +1,43 @@
+.categories {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+
+.category {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.6rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.category:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-md);
+}
+
+.category--active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.category h2 {
+  font-size: 1.5rem;
+}
+
+.category p {
+  margin: 0;
+  color: var(--color-ink-soft);
+}
+
+.results {
+  padding-top: 0;
+}
+
+.back {
+  margin-top: 1rem;
+}

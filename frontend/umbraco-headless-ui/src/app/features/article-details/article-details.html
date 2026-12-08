@@ -1,0 +1,73 @@
+@let state = article();
+@switch (state.status) {
+  @case ('loading') {
+    <div class="container section"><app-loading message="Loading article…" /></div>
+  }
+  @case ('error') {
+    <div class="container section">
+      <app-message-panel
+        kind="error"
+        [title]="state.error.status === 404 ? 'Article not found' : 'The article could not be loaded'"
+        [message]="state.error.message"
+        [retryable]="state.error.status !== 404"
+        (retry)="retry()"
+      >
+        <a routerLink="/articles" class="btn btn--outline back">Back to all articles</a>
+      </app-message-panel>
+    </div>
+  }
+  @case ('success') {
+    @let a = state.data;
+    <article>
+      <header class="container article-header">
+        <a routerLink="/articles" class="crumb">← All articles</a>
+        @if (a.category; as category) {
+          <a class="chip" [routerLink]="['/categories', category.slug]">{{ category.name }}</a>
+        }
+        <h1>{{ a.title }}</h1>
+        @if (a.summary) {
+          <p class="lead">{{ a.summary }}</p>
+        }
+        <div class="meta byline">
+          @if (a.author) {
+            <span class="author">
+              <span class="avatar" aria-hidden="true">{{ a.author.charAt(0) }}</span>
+              <span>By <strong>{{ a.author }}</strong></span>
+            </span>
+          }
+          @if (a.publishedDate) {
+            <span class="dot" aria-hidden="true"></span>
+            <time [attr.datetime]="a.publishedDate">{{ a.publishedDate | date: 'MMMM d, y' }}</time>
+          }
+        </div>
+      </header>
+
+      @if (a.image; as image) {
+        <figure class="container hero-figure">
+          <img [src]="image.url" [alt]="image.alt" [width]="image.width" [height]="image.height" />
+        </figure>
+      }
+
+      <div class="container body">
+        <!-- Rich text from Umbraco, rendered through Angular's built-in HTML sanitizer (no bypass). -->
+        <div class="prose" [innerHTML]="a.bodyHtml"></div>
+
+        <app-content-source contentType="article" [updateDate]="a.updateDate" [apiUrl]="apiUrl(a)" />
+      </div>
+    </article>
+
+    @if (related().length && a.category) {
+      <section class="container section">
+        <div class="section-header">
+          <h2>More in {{ a.category.name }}</h2>
+          <a [routerLink]="['/categories', a.category.slug]">View category →</a>
+        </div>
+        <div class="grid">
+          @for (item of related(); track item.id) {
+            <app-article-card [article]="item" />
+          }
+        </div>
+      </section>
+    }
+  }
+}

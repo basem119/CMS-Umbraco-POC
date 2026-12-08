@@ -1,0 +1,96 @@
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: clamp(420px, 62vh, 620px);
+  background: var(--color-ink) center / cover no-repeat;
+  color: #fff;
+}
+
+.hero--loading {
+  align-items: center;
+  justify-content: center;
+  background: #1f2937;
+}
+
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(17 24 39 / 15%) 0%, rgb(17 24 39 / 85%) 100%);
+}
+
+.hero__content {
+  position: relative;
+  padding-block: clamp(3rem, 8vw, 5rem);
+}
+
+.hero__eyebrow {
+  color: #c7d2fe;
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 7vw, 4.75rem);
+  margin-top: 0.75rem;
+  max-width: 16ch;
+}
+
+.hero p {
+  max-width: 62ch;
+  margin: 1.1rem 0 0;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  color: #e5e7eb;
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.source-bar {
+  margin-top: 1.25rem;
+}
+
+.section--tight {
+  padding-top: 0.5rem;
+}
+
+.topics {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+.topic {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-accent);
+  transition: box-shadow 0.2s;
+}
+
+.topic:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.topic h3 {
+  font-size: 1.4rem;
+}
+
+.topic p {
+  margin: 0;
+  color: var(--color-ink-soft);
+  font-size: 0.95rem;
+}
+
+.topic__link {
+  margin-top: auto;
+  color: var(--color-accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
