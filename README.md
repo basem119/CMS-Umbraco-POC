@@ -143,6 +143,16 @@ npx ng test --watch=false
 ./scripts/e2e-publish-test.ps1 -Cleanup
 ```
 
+## Languages (English / Arabic)
+
+The site exists in English and Arabic. URLs carry the language, and so do the Umbraco content routes (domains `/en` and `/ar` on the Home node): http://localhost:4200/en/articles and http://localhost:4200/ar/articles.
+
+* **Content** comes from Umbraco in the current language. Every Delivery API call sends `Accept-Language` (`en-US` or `ar`), and item routes include the prefix (`/content/item/ar/articles/...`). Content that isn't translated (its Document Type doesn't vary by culture) shows the same text in both languages.
+* **UI texts** (menus, buttons, messages) are in `src/app/core/i18n/translations.ts`. Arabic switches the page to right-to-left (`<html dir="rtl">`) and Arabic date formats.
+* **Language switcher** in the header. It keeps you on the same page and uses the item's translated URL when its slug differs per language.
+* URLs without a language (`/`, `/articles`, old links) redirect to the last language used, or else the browser's language, or else English.
+* To add a language: add it in Umbraco (Settings › Languages plus a domain on Home), then in `src/app/core/i18n/languages.ts`, `translations.ts`, and `registerLocaleData` in `app.config.ts`.
+
 ## Backoffice login with Identity Hub (optional)
 
 Editors can sign in to the Backoffice with their **local Identity Hub** account (OpenID Connect, authorization code + PKCE). Umbraco's own login stays available. The code is in `backend/UmbracoHeadless/IdentityHubLogin/`, and the login button is in `App_Plugins/IdentityHubLogin/umbraco-package.json`.

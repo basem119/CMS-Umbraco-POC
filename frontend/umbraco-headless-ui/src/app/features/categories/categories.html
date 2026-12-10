@@ -1,19 +1,19 @@
 <header class="container page-header">
-  <span class="eyebrow">Document Type: category</span>
-  <h1>Categories</h1>
-  <p>Topics managed in Umbraco. Select a category to see the articles that reference it.</p>
+  <span class="eyebrow">{{ 'categories.eyebrow' | t }}</span>
+  <h1>{{ 'nav.categories' | t }}</h1>
+  <p>{{ 'categories.intro' | t }}</p>
 </header>
 
 <section class="container section">
   @let state = categories();
   @switch (state.status) {
     @case ('loading') {
-      <app-loading message="Loading categories…" />
+      <app-loading [message]="'categories.loading' | t" />
     }
     @case ('error') {
       <app-message-panel
         kind="error"
-        title="Categories could not be loaded"
+        [title]="'categories.error' | t"
         [message]="state.error.message"
         [retryable]="true"
         (retry)="retry()"
@@ -27,7 +27,7 @@
               role="listitem"
               class="category"
               [class.category--active]="selected()?.id === category.id"
-              [routerLink]="['/categories', category.slug]"
+              [routerLink]="['/categories', category.slug] | localize"
               [attr.aria-current]="selected()?.id === category.id ? 'page' : null"
             >
               <h2>{{ category.name }}</h2>
@@ -38,10 +38,7 @@
           }
         </div>
       } @else {
-        <app-message-panel
-          title="No categories published yet"
-          message="Create a Category under Home › Categories in Umbraco and publish it."
-        />
+        <app-message-panel [title]="'categories.none' | t" [message]="'categories.noneHint' | t" />
       }
     }
   }
@@ -51,26 +48,26 @@
   <section class="container section results">
     @let category = selected();
     @if (category === undefined) {
-      <app-message-panel kind="error" title="Category not found" message="This category does not exist or is not published.">
-        <a routerLink="/categories" class="btn btn--outline back">Show all categories</a>
+      <app-message-panel kind="error" [title]="'categories.notFound' | t" [message]="'categories.notFoundHint' | t">
+        <a [routerLink]="'/categories' | localize" class="btn btn--outline back">{{ 'categories.showAll' | t }}</a>
       </app-message-panel>
     } @else if (category) {
       <div class="section-header">
         <div>
-          <span class="eyebrow">Category</span>
-          <h2>Articles in {{ category.name }}</h2>
+          <span class="eyebrow">{{ 'categories.category' | t }}</span>
+          <h2>{{ 'categories.articlesIn' | t: { category: category.name } }}</h2>
         </div>
-        <a routerLink="/categories">Clear selection ✕</a>
+        <a [routerLink]="'/categories' | localize">{{ 'categories.clear' | t }}</a>
       </div>
 
       @let articleState = articles();
       @if (articleState) {
         @switch (articleState.status) {
           @case ('loading') {
-            <app-loading message="Loading articles…" />
+            <app-loading [message]="'articles.loading' | t" />
           }
           @case ('error') {
-            <app-message-panel kind="error" title="Articles could not be loaded" [message]="articleState.error.message" />
+            <app-message-panel kind="error" [title]="'articles.error' | t" [message]="articleState.error.message" />
           }
           @case ('success') {
             @if (articleState.data.items.length) {
@@ -80,10 +77,7 @@
                 }
               </div>
             } @else {
-              <app-message-panel
-                title="No articles in this category yet"
-                message="Publish an Article whose Category property points to this category."
-              />
+              <app-message-panel [title]="'categories.noArticles' | t" [message]="'categories.noArticlesHint' | t" />
             }
           }
         }

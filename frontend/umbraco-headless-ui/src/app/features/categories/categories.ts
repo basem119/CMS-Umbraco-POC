@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
@@ -11,10 +11,13 @@ import { Paged } from '../../core/services/umbraco-api.service';
 import { ArticleCardComponent } from '../../shared/components/article-card/article-card';
 import { LoadingComponent } from '../../shared/components/loading/loading';
 import { MessagePanelComponent } from '../../shared/components/message-panel/message-panel';
+import { LocalizePipe, TranslatePipe } from '../../core/i18n/i18n.pipes';
+import { LanguageService } from '../../core/i18n/language.service';
+import { pageTitle } from '../../core/i18n/language.routing';
 
 @Component({
   selector: 'app-categories',
-  imports: [RouterLink, ArticleCardComponent, LoadingComponent, MessagePanelComponent],
+  imports: [RouterLink, ArticleCardComponent, LoadingComponent, MessagePanelComponent, TranslatePipe, LocalizePipe],
   templateUrl: './categories.html',
   styleUrl: './categories.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,6 +25,7 @@ import { MessagePanelComponent } from '../../shared/components/message-panel/mes
 export class CategoriesComponent {
   private readonly api = inject(UmbracoApiService);
   private readonly title = inject(Title);
+  private readonly language = inject(LanguageService);
   private readonly reload$ = new BehaviorSubject<void>(undefined);
 
   /** Optional `:slug` route parameter: the selected category. */
@@ -56,8 +60,10 @@ export class CategoriesComponent {
   constructor() {
     effect(() => {
       const category = this.selected();
-      this.title.setTitle(category ? `${category.name} · The Content Desk` : 'Categories · The Content Desk');
+      this.title.setTitle(pageTitle(this.language, category ? category.name : this.language.t('nav.categories')));
+      this.language.setAlternates(category?.alternatePaths);
     });
+    inject(DestroyRef).onDestroy(() => this.language.setAlternates(null));
   }
 
   protected retry(): void {

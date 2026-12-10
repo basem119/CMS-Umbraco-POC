@@ -1,0 +1,226 @@
+/**
+ * UI texts (everything that is not CMS content). Content itself (titles, bodies, category names…)
+ * comes translated from Umbraco. Placeholders: {name}. A key missing in a language falls back to English.
+ */
+const en = {
+  'brand.name': 'The Content Desk',
+  'brand.tagline': 'Umbraco Headless POC',
+
+  'nav.main': 'Main',
+  'nav.home': 'Home',
+  'nav.articles': 'Articles',
+  'nav.categories': 'Categories',
+  'nav.openCms': 'Open Umbraco ↗',
+  'nav.toggle': 'Toggle navigation',
+  'nav.language': 'Language',
+
+  'arrow.forward': '→',
+  'arrow.back': '←',
+
+  'common.loading': 'Loading content from Umbraco…',
+  'common.tryAgain': 'Try again',
+  'common.by': 'By',
+  'common.allArticles': 'All articles',
+  'common.allCategories': 'All categories',
+
+  'home.eyebrow': 'Headless CMS · Umbraco + Angular',
+  'home.browseArticles': 'Browse articles',
+  'home.exploreCategories': 'Explore categories',
+  'home.error': 'The home page could not be loaded',
+  'home.picks': "Editor's picks",
+  'home.featured': 'Featured articles',
+  'home.noFeatured': 'No featured articles',
+  'home.noFeaturedHint':
+    'Pick articles in the “Featured Articles” property of the Home node in Umbraco.',
+  'home.justPublished': 'Just published',
+  'home.latest': 'Latest articles',
+  'home.loadingLatest': 'Loading latest articles…',
+  'home.articlesUnavailable': 'Articles unavailable',
+  'home.noArticlesHint': 'Publish an Article in Umbraco and it will appear here.',
+  'home.browseByTopic': 'Browse by topic',
+  'home.loadingCategories': 'Loading categories…',
+  'home.categoriesUnavailable': 'Categories unavailable',
+  'home.noCategories': 'No categories yet',
+  'home.viewArticles': 'View articles',
+
+  'articles.eyebrow': 'Document Type: article',
+  'articles.introBefore':
+    'Every published Article in Umbraco, newest first, retrieved with the Delivery API',
+  'articles.introAfter': 'filter.',
+  'articles.filterLabel': 'Filter by category',
+  'articles.all': 'All',
+  'articles.loading': 'Loading articles…',
+  'articles.error': 'Articles could not be loaded',
+  'articles.showing': 'Showing {from}–{to} of {total} {noun}',
+  'articles.one': 'article',
+  'articles.many': 'articles',
+  'articles.pagination': 'Pagination',
+  'articles.previous': 'Previous',
+  'articles.next': 'Next',
+  'articles.emptyPage': 'This page is empty',
+  'articles.emptyPageHint': 'There are fewer articles than this page number.',
+  'articles.backToFirst': 'Back to page 1',
+  'articles.none': 'No articles published yet',
+  'articles.noneHint':
+    'Create and publish an Article in the Umbraco Backoffice, then refresh this page.',
+
+  'article.loading': 'Loading article…',
+  'article.notFound': 'Article not found',
+  'article.error': 'The article could not be loaded',
+  'article.backToAll': 'Back to all articles',
+  'article.moreIn': 'More in {category}',
+  'article.viewCategory': 'View category',
+
+  'categories.eyebrow': 'Document Type: category',
+  'categories.intro':
+    'Topics managed in Umbraco. Select a category to see the articles that reference it.',
+  'categories.loading': 'Loading categories…',
+  'categories.error': 'Categories could not be loaded',
+  'categories.none': 'No categories published yet',
+  'categories.noneHint': 'Create a Category under Home › Categories in Umbraco and publish it.',
+  'categories.notFound': 'Category not found',
+  'categories.notFoundHint': 'This category does not exist or is not published.',
+  'categories.showAll': 'Show all categories',
+  'categories.category': 'Category',
+  'categories.articlesIn': 'Articles in {category}',
+  'categories.clear': 'Clear selection ✕',
+  'categories.noArticles': 'No articles in this category yet',
+  'categories.noArticlesHint':
+    'Publish an Article whose Category property points to this category.',
+
+  'notFound.title': 'Page not found',
+  'notFound.message': 'The page you are looking for does not exist.',
+  'notFound.home': 'Go to the home page',
+
+  'source.label': 'Content source',
+  'source.documentType': 'Document Type',
+  'source.culture': 'Culture',
+  'source.updated': 'Updated',
+  'source.viewJson': 'View API JSON ↗',
+
+  'footer.nav': 'Footer',
+  'footer.about':
+    'A proof of concept: every page is rendered by Angular from content authored and published in Umbraco CMS and delivered through the Content Delivery API v2.',
+  'footer.backoffice': 'Umbraco Backoffice',
+  'footer.source': 'Content source',
+
+  'error.unreachable':
+    'Cannot reach the Umbraco Content Delivery API at {url}. Is the backend running?',
+  'error.notFound': 'This content does not exist or has not been published.',
+  'error.badRequest': 'The CMS rejected the request (invalid query).',
+  'error.forbidden': 'The Content Delivery API is not publicly accessible.',
+  'error.server': 'The CMS returned a server error. Please try again later.',
+  'error.unexpected': 'Unexpected response from the CMS (HTTP {status}).',
+  'error.generic': 'Something went wrong.',
+};
+
+export type TranslationKey = keyof typeof en;
+
+const ar: Partial<Record<TranslationKey, string>> = {
+  'brand.name': 'مكتب المحتوى',
+  'brand.tagline': 'نموذج Umbraco Headless',
+
+  'nav.main': 'القائمة الرئيسية',
+  'nav.home': 'الرئيسية',
+  'nav.articles': 'المقالات',
+  'nav.categories': 'التصنيفات',
+  'nav.openCms': 'فتح Umbraco ↗',
+  'nav.toggle': 'إظهار القائمة',
+  'nav.language': 'اللغة',
+
+  'arrow.forward': '←',
+  'arrow.back': '→',
+
+  'common.loading': 'جارٍ تحميل المحتوى من Umbraco…',
+  'common.tryAgain': 'حاول مرة أخرى',
+  'common.by': 'بقلم',
+  'common.allArticles': 'كل المقالات',
+  'common.allCategories': 'كل التصنيفات',
+
+  'home.eyebrow': 'نظام إدارة محتوى Headless · Umbraco + Angular',
+  'home.browseArticles': 'تصفح المقالات',
+  'home.exploreCategories': 'استكشف التصنيفات',
+  'home.error': 'تعذر تحميل الصفحة الرئيسية',
+  'home.picks': 'اختيارات المحرر',
+  'home.featured': 'مقالات مميزة',
+  'home.noFeatured': 'لا توجد مقالات مميزة',
+  'home.noFeaturedHint': 'اختر مقالات في خاصية “Featured Articles” لعقدة Home في Umbraco.',
+  'home.justPublished': 'نُشر حديثًا',
+  'home.latest': 'أحدث المقالات',
+  'home.loadingLatest': 'جارٍ تحميل أحدث المقالات…',
+  'home.articlesUnavailable': 'المقالات غير متاحة',
+  'home.noArticlesHint': 'انشر مقالًا في Umbraco وسيظهر هنا.',
+  'home.browseByTopic': 'تصفح حسب الموضوع',
+  'home.loadingCategories': 'جارٍ تحميل التصنيفات…',
+  'home.categoriesUnavailable': 'التصنيفات غير متاحة',
+  'home.noCategories': 'لا توجد تصنيفات بعد',
+  'home.viewArticles': 'عرض المقالات',
+
+  'articles.eyebrow': 'نوع المستند: article',
+  'articles.introBefore': 'كل المقالات المنشورة في Umbraco، الأحدث أولًا، مسترجعة باستخدام مرشح',
+  'articles.introAfter': 'في Delivery API.',
+  'articles.filterLabel': 'التصفية حسب التصنيف',
+  'articles.all': 'الكل',
+  'articles.loading': 'جارٍ تحميل المقالات…',
+  'articles.error': 'تعذر تحميل المقالات',
+  'articles.showing': 'عرض {from}–{to} من {total} {noun}',
+  'articles.one': 'مقال',
+  'articles.many': 'مقالات',
+  'articles.pagination': 'التنقل بين الصفحات',
+  'articles.previous': 'السابق',
+  'articles.next': 'التالي',
+  'articles.emptyPage': 'هذه الصفحة فارغة',
+  'articles.emptyPageHint': 'عدد المقالات أقل من رقم هذه الصفحة.',
+  'articles.backToFirst': 'العودة إلى الصفحة 1',
+  'articles.none': 'لم تُنشر أي مقالات بعد',
+  'articles.noneHint': 'أنشئ مقالًا وانشره في لوحة تحكم Umbraco، ثم حدّث هذه الصفحة.',
+
+  'article.loading': 'جارٍ تحميل المقال…',
+  'article.notFound': 'المقال غير موجود',
+  'article.error': 'تعذر تحميل المقال',
+  'article.backToAll': 'العودة إلى كل المقالات',
+  'article.moreIn': 'المزيد في {category}',
+  'article.viewCategory': 'عرض التصنيف',
+
+  'categories.eyebrow': 'نوع المستند: category',
+  'categories.intro': 'مواضيع تُدار في Umbraco. اختر تصنيفًا لعرض المقالات المرتبطة به.',
+  'categories.loading': 'جارٍ تحميل التصنيفات…',
+  'categories.error': 'تعذر تحميل التصنيفات',
+  'categories.none': 'لم تُنشر أي تصنيفات بعد',
+  'categories.noneHint': 'أنشئ تصنيفًا تحت Home › Categories في Umbraco وانشره.',
+  'categories.notFound': 'التصنيف غير موجود',
+  'categories.notFoundHint': 'هذا التصنيف غير موجود أو غير منشور.',
+  'categories.showAll': 'عرض كل التصنيفات',
+  'categories.category': 'التصنيف',
+  'categories.articlesIn': 'مقالات في {category}',
+  'categories.clear': 'إلغاء التحديد ✕',
+  'categories.noArticles': 'لا توجد مقالات في هذا التصنيف بعد',
+  'categories.noArticlesHint': 'انشر مقالًا تشير خاصية التصنيف فيه إلى هذا التصنيف.',
+
+  'notFound.title': 'الصفحة غير موجودة',
+  'notFound.message': 'الصفحة التي تبحث عنها غير موجودة.',
+  'notFound.home': 'الذهاب إلى الصفحة الرئيسية',
+
+  'source.label': 'مصدر المحتوى',
+  'source.documentType': 'نوع المستند',
+  'source.culture': 'اللغة',
+  'source.updated': 'آخر تحديث',
+  'source.viewJson': 'عرض JSON من الواجهة ↗',
+
+  'footer.nav': 'التذييل',
+  'footer.about':
+    'نموذج تجريبي: كل صفحة تعرضها Angular من محتوى يُكتب ويُنشر في Umbraco CMS ويُقدَّم عبر Content Delivery API v2.',
+  'footer.backoffice': 'لوحة تحكم Umbraco',
+  'footer.source': 'مصدر المحتوى',
+
+  'error.unreachable': 'تعذر الوصول إلى Umbraco Content Delivery API على {url}. هل الخادم يعمل؟',
+  'error.notFound': 'هذا المحتوى غير موجود أو لم يُنشر.',
+  'error.badRequest': 'رفض نظام إدارة المحتوى الطلب (استعلام غير صالح).',
+  'error.forbidden': 'واجهة Content Delivery API غير متاحة للعامة.',
+  'error.server': 'أعاد نظام إدارة المحتوى خطأ في الخادم. حاول مرة أخرى لاحقًا.',
+  'error.unexpected': 'استجابة غير متوقعة من نظام إدارة المحتوى (HTTP {status}).',
+  'error.generic': 'حدث خطأ ما.',
+};
+
+export const TRANSLATIONS: Record<string, Partial<Record<TranslationKey, string>>> = { en, ar };
+export const FALLBACK_TRANSLATIONS: Record<TranslationKey, string> = en;

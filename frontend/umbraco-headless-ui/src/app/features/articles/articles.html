@@ -1,14 +1,14 @@
 <header class="container page-header">
-  <span class="eyebrow">Document Type: article</span>
-  <h1>Articles</h1>
-  <p>Every published Article in Umbraco, newest first, retrieved with the Delivery API <code>contentType</code> filter.</p>
+  <span class="eyebrow">{{ 'articles.eyebrow' | t }}</span>
+  <h1>{{ 'nav.articles' | t }}</h1>
+  <p>{{ 'articles.introBefore' | t }} <code>contentType</code> {{ 'articles.introAfter' | t }}</p>
 
   @let categoryState = categories();
   @if (categoryState.status === 'success' && categoryState.data.length) {
-    <nav class="filters" aria-label="Filter by category">
-      <span class="chip chip--active">All</span>
+    <nav class="filters" [attr.aria-label]="'articles.filterLabel' | t">
+      <span class="chip chip--active">{{ 'articles.all' | t }}</span>
       @for (category of categoryState.data; track category.id) {
-        <a class="chip" [routerLink]="['/categories', category.slug]">{{ category.name }}</a>
+        <a class="chip" [routerLink]="['/categories', category.slug] | localize">{{ category.name }}</a>
       }
     </nav>
   }
@@ -18,12 +18,12 @@
   @let state = articles();
   @switch (state.status) {
     @case ('loading') {
-      <app-loading message="Loading articles…" />
+      <app-loading [message]="'articles.loading' | t" />
     }
     @case ('error') {
       <app-message-panel
         kind="error"
-        title="Articles could not be loaded"
+        [title]="'articles.error' | t"
         [message]="state.error.message"
         [retryable]="true"
         (retry)="retry()"
@@ -32,8 +32,16 @@
     @case ('success') {
       @if (state.data.items.length) {
         <p class="results">
-          Showing {{ (currentPage() - 1) * pageSize + 1 }}–{{ (currentPage() - 1) * pageSize + state.data.items.length }}
-          of {{ state.data.total }} {{ state.data.total === 1 ? 'article' : 'articles' }}
+          {{
+            'articles.showing'
+              | t
+                : {
+                    from: (currentPage() - 1) * pageSize + 1,
+                    to: (currentPage() - 1) * pageSize + state.data.items.length,
+                    total: state.data.total,
+                    noun: (state.data.total === 1 ? 'articles.one' : 'articles.many') | t,
+                  }
+          }}
         </p>
         <div class="grid">
           @for (article of state.data.items; track article.id) {
@@ -42,14 +50,14 @@
         </div>
 
         @if (totalPages() > 1) {
-          <nav class="pagination" aria-label="Pagination">
+          <nav class="pagination" [attr.aria-label]="'articles.pagination' | t">
             <a
               class="btn btn--outline"
               [class.disabled]="currentPage() === 1"
               [routerLink]="[]"
               [queryParams]="{ page: currentPage() - 1 }"
               [attr.aria-disabled]="currentPage() === 1"
-              >← Previous</a
+              >{{ 'arrow.back' | t }} {{ 'articles.previous' | t }}</a
             >
             @for (p of pages(); track p) {
               <a
@@ -67,19 +75,16 @@
               [routerLink]="[]"
               [queryParams]="{ page: currentPage() + 1 }"
               [attr.aria-disabled]="currentPage() === totalPages()"
-              >Next →</a
+              >{{ 'articles.next' | t }} {{ 'arrow.forward' | t }}</a
             >
           </nav>
         }
       } @else if (state.data.total > 0) {
-        <app-message-panel title="This page is empty" message="There are fewer articles than this page number.">
-          <a routerLink="/articles" class="btn btn--outline back">Back to page 1</a>
+        <app-message-panel [title]="'articles.emptyPage' | t" [message]="'articles.emptyPageHint' | t">
+          <a [routerLink]="'/articles' | localize" class="btn btn--outline back">{{ 'articles.backToFirst' | t }}</a>
         </app-message-panel>
       } @else {
-        <app-message-panel
-          title="No articles published yet"
-          message="Create and publish an Article in the Umbraco Backoffice, then refresh this page."
-        />
+        <app-message-panel [title]="'articles.none' | t" [message]="'articles.noneHint' | t" />
       }
     }
   }

@@ -1,29 +1,27 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../../environments/environment';
+import { LocalizePipe, TranslatePipe } from '../../../core/i18n/i18n.pipes';
 
 @Component({
   selector: 'app-footer',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe, LocalizePipe],
   template: `
     <footer class="footer">
       <div class="container footer__inner">
         <div>
-          <strong class="footer__brand">The Content Desk</strong>
-          <p>
-            A proof of concept: every page is rendered by Angular from content authored and published in
-            Umbraco CMS and delivered through the Content Delivery API v2.
-          </p>
+          <strong class="footer__brand">{{ 'brand.name' | t }}</strong>
+          <p>{{ 'footer.about' | t }}</p>
         </div>
-        <nav class="footer__links" aria-label="Footer">
-          <a routerLink="/articles">Articles</a>
-          <a routerLink="/categories">Categories</a>
-          <a [href]="backofficeUrl" target="_blank" rel="noopener">Umbraco Backoffice</a>
+        <nav class="footer__links" [attr.aria-label]="'footer.nav' | t">
+          <a [routerLink]="'/articles' | localize">{{ 'nav.articles' | t }}</a>
+          <a [routerLink]="'/categories' | localize">{{ 'nav.categories' | t }}</a>
+          <a [href]="backofficeUrl" target="_blank" rel="noopener">{{ 'footer.backoffice' | t }}</a>
         </nav>
       </div>
       <div class="container footer__api">
-        <span>Content source</span>
-        <code>{{ apiBaseUrl }}</code>
+        <span>{{ 'footer.source' | t }}</span>
+        <code dir="ltr">{{ apiBaseUrl }}</code>
       </div>
     </footer>
   `,

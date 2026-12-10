@@ -51,6 +51,7 @@ export class ContentMapper {
         ? { id: p.category.id, name: p.category.name, slug: slugFromPath(p.category.route.path) }
         : null,
       updateDate: content.updateDate,
+      alternatePaths: alternatePaths(content),
     };
   }
 
@@ -61,6 +62,7 @@ export class ContentMapper {
       description: content.properties?.description ?? '',
       slug: slugFromPath(content.route.path),
       routePath: content.route.path,
+      alternatePaths: alternatePaths(content),
     };
   }
 
@@ -75,6 +77,11 @@ export class ContentMapper {
       featuredArticles: (p.featuredArticles ?? []).map((a) => this.article(a)),
     };
   }
+}
+
+/** Route of the item in each culture ({ "en-US": "/en/...", "ar": "/ar/..." }); empty for invariant content. */
+export function alternatePaths(content: ApiContent<unknown>): Record<string, string> {
+  return Object.fromEntries(Object.entries(content.cultures ?? {}).map(([culture, route]) => [culture, route.path]));
 }
 
 /** "/articles/understanding-umbraco/" -> "understanding-umbraco" */

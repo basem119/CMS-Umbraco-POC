@@ -8,7 +8,7 @@
     <div class="container section">
       <app-message-panel
         kind="error"
-        title="The home page could not be loaded"
+        [title]="'home.error' | t"
         [message]="homeState.error.message"
         [retryable]="true"
         (retry)="retry()"
@@ -20,14 +20,14 @@
     <section class="hero" [style.background-image]="page.heroImage ? 'url(' + page.heroImage.url + ')' : null">
       <div class="hero__overlay"></div>
       <div class="container hero__content">
-        <span class="eyebrow hero__eyebrow">Headless CMS · Umbraco + Angular</span>
+        <span class="eyebrow hero__eyebrow">{{ 'home.eyebrow' | t }}</span>
         <h1>{{ page.title }}</h1>
         @if (page.description) {
           <p>{{ page.description }}</p>
         }
         <div class="hero__actions">
-          <a routerLink="/articles" class="btn">Browse articles</a>
-          <a routerLink="/categories" class="btn btn--ghost">Explore categories</a>
+          <a [routerLink]="'/articles' | localize" class="btn">{{ 'home.browseArticles' | t }}</a>
+          <a [routerLink]="'/categories' | localize" class="btn btn--ghost">{{ 'home.exploreCategories' | t }}</a>
         </div>
       </div>
     </section>
@@ -39,8 +39,8 @@
     <section class="container section">
       <div class="section-header">
         <div>
-          <span class="eyebrow">Editor's picks</span>
-          <h2>Featured articles</h2>
+          <span class="eyebrow">{{ 'home.picks' | t }}</span>
+          <h2>{{ 'home.featured' | t }}</h2>
         </div>
       </div>
       @if (page.featuredArticles.length) {
@@ -50,10 +50,7 @@
           }
         </div>
       } @else {
-        <app-message-panel
-          title="No featured articles"
-          message="Pick articles in the “Featured Articles” property of the Home node in Umbraco."
-        />
+        <app-message-panel [title]="'home.noFeatured' | t" [message]="'home.noFeaturedHint' | t" />
       }
     </section>
   }
@@ -62,18 +59,18 @@
 <section class="container section section--tight">
   <div class="section-header">
     <div>
-      <span class="eyebrow">Just published</span>
-      <h2>Latest articles</h2>
+      <span class="eyebrow">{{ 'home.justPublished' | t }}</span>
+      <h2>{{ 'home.latest' | t }}</h2>
     </div>
-    <a routerLink="/articles">All articles →</a>
+    <a [routerLink]="'/articles' | localize">{{ 'common.allArticles' | t }} {{ 'arrow.forward' | t }}</a>
   </div>
   @let latestState = latest();
   @switch (latestState.status) {
     @case ('loading') {
-      <app-loading message="Loading latest articles…" />
+      <app-loading [message]="'home.loadingLatest' | t" />
     }
     @case ('error') {
-      <app-message-panel kind="error" title="Articles unavailable" [message]="latestState.error.message" />
+      <app-message-panel kind="error" [title]="'home.articlesUnavailable' | t" [message]="latestState.error.message" />
     }
     @case ('success') {
       @if (latestState.data.items.length) {
@@ -83,7 +80,7 @@
           }
         </div>
       } @else {
-        <app-message-panel title="No articles published yet" message="Publish an Article in Umbraco and it will appear here." />
+        <app-message-panel [title]="'articles.none' | t" [message]="'home.noArticlesHint' | t" />
       }
     }
   }
@@ -92,32 +89,32 @@
 <section class="container section section--tight">
   <div class="section-header">
     <div>
-      <span class="eyebrow">Browse by topic</span>
-      <h2>Categories</h2>
+      <span class="eyebrow">{{ 'home.browseByTopic' | t }}</span>
+      <h2>{{ 'nav.categories' | t }}</h2>
     </div>
-    <a routerLink="/categories">All categories →</a>
+    <a [routerLink]="'/categories' | localize">{{ 'common.allCategories' | t }} {{ 'arrow.forward' | t }}</a>
   </div>
   @let categoryState = categories();
   @switch (categoryState.status) {
     @case ('loading') {
-      <app-loading message="Loading categories…" />
+      <app-loading [message]="'home.loadingCategories' | t" />
     }
     @case ('error') {
-      <app-message-panel kind="error" title="Categories unavailable" [message]="categoryState.error.message" />
+      <app-message-panel kind="error" [title]="'home.categoriesUnavailable' | t" [message]="categoryState.error.message" />
     }
     @case ('success') {
       @if (categoryState.data.length) {
         <div class="topics">
           @for (category of categoryState.data; track category.id) {
-            <a class="topic" [routerLink]="['/categories', category.slug]">
+            <a class="topic" [routerLink]="['/categories', category.slug] | localize">
               <h3>{{ category.name }}</h3>
               <p>{{ category.description }}</p>
-              <span class="topic__link">View articles →</span>
+              <span class="topic__link">{{ 'home.viewArticles' | t }} {{ 'arrow.forward' | t }}</span>
             </a>
           }
         </div>
       } @else {
-        <app-message-panel title="No categories yet" />
+        <app-message-panel [title]="'home.noCategories' | t" />
       }
     }
   }

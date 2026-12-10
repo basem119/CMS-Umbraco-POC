@@ -39,4 +39,6 @@ export interface Article {
   publishedDate: string | null;
   category: Pick<Category, 'id' | 'name' | 'slug'> | null;
   updateDate: string;
+  /** Route per culture, for the language switcher (empty when the content isn't translated). */
+  alternatePaths: Record<string, string>;
 }

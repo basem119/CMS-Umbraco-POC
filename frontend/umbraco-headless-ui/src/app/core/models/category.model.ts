@@ -17,4 +17,6 @@ export interface Category {
   /** Last segment of the CMS route, e.g. "technology". */
   slug: string;
   routePath: string;
+  /** Route per culture, for the language switcher (empty when the content isn't translated). */
+  alternatePaths: Record<string, string>;
 }

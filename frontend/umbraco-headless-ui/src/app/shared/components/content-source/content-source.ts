@@ -1,19 +1,21 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { LanguageService } from '../../../core/i18n/language.service';
+import { LocalDatePipe, TranslatePipe } from '../../../core/i18n/i18n.pipes';
 
 /** Small panel that shows where a piece of content came from (for the demo). */
 @Component({
   selector: 'app-content-source',
-  imports: [DatePipe],
+  imports: [TranslatePipe, LocalDatePipe],
   template: `
-    <aside class="source" aria-label="Content source">
+    <aside class="source" [attr.aria-label]="'source.label' | t">
       <span class="source__badge">Umbraco CMS</span>
-      <span>Document Type <code>{{ contentType() }}</code></span>
+      <span>{{ 'source.documentType' | t }} <code>{{ contentType() }}</code></span>
+      <span>{{ 'source.culture' | t }} <code>{{ language.culture() }}</code></span>
       @if (updateDate()) {
-        <span>Updated {{ updateDate() | date: 'MMM d, y, HH:mm' }}</span>
+        <span>{{ 'source.updated' | t }} {{ updateDate() | localDate: 'dateTime' }}</span>
       }
       @if (apiUrl()) {
-        <a [href]="apiUrl()" target="_blank" rel="noopener">View API JSON ↗</a>
+        <a [href]="apiUrl()" target="_blank" rel="noopener">{{ 'source.viewJson' | t }}</a>
       }
     </aside>
   `,
@@ -49,6 +51,7 @@ import { DatePipe } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContentSourceComponent {
+  protected readonly language = inject(LanguageService);
   readonly contentType = input.required<string>();
   readonly updateDate = input<string>();
   readonly apiUrl = input<string>();

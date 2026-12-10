@@ -4,6 +4,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { firstValueFrom } from 'rxjs';
 import { UmbracoApiService } from './umbraco-api.service';
 import { apiErrorInterceptor } from '../interceptors/api-error.interceptor';
+import { languageInterceptor } from '../interceptors/language.interceptor';
+import { LanguageService } from '../i18n/language.service';
 import { ApiError } from '../models/content.model';
 import { environment } from '../../../environments/environment';
 
@@ -16,7 +18,7 @@ const articleItem = {
   name: 'Introduction to Headless CMS',
   createDate: '2026-12-03T11:47:27.2802559',
   updateDate: '2026-12-03T11:47:28.8952217',
-  route: { path: '/articles/introduction-to-headless-cms/', queryString: null, startItem: { id: 'home-id', path: 'home' } },
+  route: { path: '/en/articles/introduction-to-headless-cms/', queryString: null, startItem: { id: 'home-id', path: 'home' } },
   id: 'a48c5e79-1783-4a24-acb1-3df02f9ac3ab',
   properties: {
     title: 'Introduction to Headless CMS',
@@ -44,7 +46,7 @@ const articleItem = {
       name: 'Technology',
       createDate: '2026-12-03T11:47:27',
       updateDate: '2026-12-03T11:47:28',
-      route: { path: '/categories/technology/', queryString: null, startItem: { id: 'home-id', path: 'home' } },
+      route: { path: '/en/categories/technology/', queryString: null, startItem: { id: 'home-id', path: 'home' } },
       id: '711d813d-3a96-4899-b379-51b7e1a207c0',
       properties: {},
     },
@@ -58,7 +60,10 @@ describe('UmbracoApiService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(withInterceptors([apiErrorInterceptor])), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(withInterceptors([languageInterceptor, apiErrorInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
     service = TestBed.inject(UmbracoApiService);
     http = TestBed.inject(HttpTestingController);
@@ -94,7 +99,7 @@ describe('UmbracoApiService', () => {
 
   it('retrieves a single article by its content route', async () => {
     const result = firstValueFrom(service.getArticle('introduction-to-headless-cms'));
-    http.expectOne(`${API}/content/item/articles/introduction-to-headless-cms`).flush(articleItem);
+    http.expectOne(`${API}/content/item/en/articles/introduction-to-headless-cms`).flush(articleItem);
     expect((await result).title).toBe('Introduction to Headless CMS');
   });
 
@@ -116,10 +121,43 @@ describe('UmbracoApiService', () => {
 
   it('turns HTTP failures into a typed ApiError', async () => {
     const result = firstValueFrom(service.getArticle('missing'));
-    http.expectOne(`${API}/content/item/articles/missing`).flush(null, { status: 404, statusText: 'Not Found' });
+    http.expectOne(`${API}/content/item/en/articles/missing`).flush(null, { status: 404, statusText: 'Not Found' });
     await expect(result).rejects.toMatchObject<Partial<ApiError>>({
       status: 404,
       message: 'This content does not exist or has not been published.',
     });
+  });
+
+  it('asks for content in the current language', async () => {
+    TestBed.inject(LanguageService).use('ar');
+    const result = firstValueFrom(service.getArticle('introduction-to-headless-cms'));
+
+    const req = http.expectOne(`${API}/content/item/ar/articles/introduction-to-headless-cms`);
+    expect(req.request.headers.get('Accept-Language')).toBe('ar');
+    req.flush({
+      ...articleItem,
+      route: { ...articleItem.route, path: '/ar/articles/introduction-to-headless-cms/' },
+      cultures: {
+        'en-US': { ...articleItem.route, path: '/en/articles/introduction-to-headless-cms/' },
+        ar: { ...articleItem.route, path: '/ar/articles/مقدمة/' },
+      },
+    });
+
+    expect((await result).alternatePaths).toEqual({
+      'en-US': '/en/articles/introduction-to-headless-cms/',
+      ar: '/ar/articles/مقدمة/',
+    });
+  });
+
+  it('sends Accept-Language on queries and translates error messages', async () => {
+    TestBed.inject(LanguageService).use('ar');
+    service.getCategories().subscribe();
+    const query = http.expectOne((r) => r.url === `${API}/content`);
+    expect(query.request.headers.get('Accept-Language')).toBe('ar');
+    query.flush({ total: 0, items: [] });
+
+    const result = firstValueFrom(service.getArticle('missing'));
+    http.expectOne(`${API}/content/item/ar/articles/missing`).flush(null, { status: 404, statusText: 'Not Found' });
+    await expect(result).rejects.toMatchObject<Partial<ApiError>>({ message: 'هذا المحتوى غير موجود أو لم يُنشر.' });
   });
 });

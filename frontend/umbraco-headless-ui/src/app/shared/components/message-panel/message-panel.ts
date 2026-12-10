@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { TranslatePipe } from '../../../core/i18n/i18n.pipes';
 
 /** Error and empty states. */
 @Component({
   selector: 'app-message-panel',
+  imports: [TranslatePipe],
   template: `
     <div class="panel" [class.panel--error]="kind() === 'error'" [attr.role]="kind() === 'error' ? 'alert' : null">
       <span class="panel__icon" aria-hidden="true">{{ kind() === 'error' ? '!' : '∅' }}</span>
@@ -12,7 +14,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
           <p>{{ message() }}</p>
         }
         @if (retryable()) {
-          <button type="button" class="btn btn--outline" (click)="retry.emit()">Try again</button>
+          <button type="button" class="btn btn--outline" (click)="retry.emit()">{{ 'common.tryAgain' | t }}</button>
         }
         <ng-content />
       </div>

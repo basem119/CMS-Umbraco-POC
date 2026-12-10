@@ -1,18 +1,18 @@
 @let state = article();
 @switch (state.status) {
   @case ('loading') {
-    <div class="container section"><app-loading message="Loading article…" /></div>
+    <div class="container section"><app-loading [message]="'article.loading' | t" /></div>
   }
   @case ('error') {
     <div class="container section">
       <app-message-panel
         kind="error"
-        [title]="state.error.status === 404 ? 'Article not found' : 'The article could not be loaded'"
+        [title]="(state.error.status === 404 ? 'article.notFound' : 'article.error') | t"
         [message]="state.error.message"
         [retryable]="state.error.status !== 404"
         (retry)="retry()"
       >
-        <a routerLink="/articles" class="btn btn--outline back">Back to all articles</a>
+        <a [routerLink]="'/articles' | localize" class="btn btn--outline back">{{ 'article.backToAll' | t }}</a>
       </app-message-panel>
     </div>
   }
@@ -20,9 +20,9 @@
     @let a = state.data;
     <article>
       <header class="container article-header">
-        <a routerLink="/articles" class="crumb">← All articles</a>
+        <a [routerLink]="'/articles' | localize" class="crumb">{{ 'arrow.back' | t }} {{ 'common.allArticles' | t }}</a>
         @if (a.category; as category) {
-          <a class="chip" [routerLink]="['/categories', category.slug]">{{ category.name }}</a>
+          <a class="chip" [routerLink]="['/categories', category.slug] | localize">{{ category.name }}</a>
         }
         <h1>{{ a.title }}</h1>
         @if (a.summary) {
@@ -32,12 +32,12 @@
           @if (a.author) {
             <span class="author">
               <span class="avatar" aria-hidden="true">{{ a.author.charAt(0) }}</span>
-              <span>By <strong>{{ a.author }}</strong></span>
+              <span>{{ 'common.by' | t }} <strong>{{ a.author }}</strong></span>
             </span>
           }
           @if (a.publishedDate) {
             <span class="dot" aria-hidden="true"></span>
-            <time [attr.datetime]="a.publishedDate">{{ a.publishedDate | date: 'MMMM d, y' }}</time>
+            <time [attr.datetime]="a.publishedDate">{{ a.publishedDate | localDate: 'longDate' }}</time>
           }
         </div>
       </header>
@@ -59,8 +59,8 @@
     @if (related().length && a.category) {
       <section class="container section">
         <div class="section-header">
-          <h2>More in {{ a.category.name }}</h2>
-          <a [routerLink]="['/categories', a.category.slug]">View category →</a>
+          <h2>{{ 'article.moreIn' | t: { category: a.category.name } }}</h2>
+          <a [routerLink]="['/categories', a.category.slug] | localize">{{ 'article.viewCategory' | t }} {{ 'arrow.forward' | t }}</a>
         </div>
         <div class="grid">
           @for (item of related(); track item.id) {

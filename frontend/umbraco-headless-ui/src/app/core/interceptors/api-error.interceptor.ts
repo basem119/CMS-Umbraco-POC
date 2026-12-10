@@ -1,7 +1,9 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiError } from '../models/content.model';
+import { LanguageService } from '../i18n/language.service';
 
 /**
  * Centralised HTTP error handling for Delivery API calls:
@@ -12,6 +14,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
+  const language = inject(LanguageService);
   return next(req).pipe(
     catchError((error: unknown) => {
       if (!(error instanceof HttpErrorResponse)) {
@@ -19,7 +22,7 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
       }
       const apiError: ApiError = {
         status: error.status,
-        message: messageFor(error.status),
+        message: messageFor(language, error.status),
         url: error.url ?? req.urlWithParams,
       };
       console.error('[Umbraco API]', apiError.status, apiError.url, error.error);
@@ -28,20 +31,20 @@ export const apiErrorInterceptor: HttpInterceptorFn = (req, next) => {
   );
 };
 
-function messageFor(status: number): string {
+function messageFor(language: LanguageService, status: number): string {
   switch (true) {
     case status === 0:
-      return `Cannot reach the Umbraco Content Delivery API at ${environment.umbraco.apiBaseUrl}. Is the backend running?`;
+      return language.t('error.unreachable', { url: environment.umbraco.apiBaseUrl });
     case status === 404:
-      return 'This content does not exist or has not been published.';
+      return language.t('error.notFound');
     case status === 400:
-      return 'The CMS rejected the request (invalid query).';
+      return language.t('error.badRequest');
     case status === 401 || status === 403:
-      return 'The Content Delivery API is not publicly accessible.';
+      return language.t('error.forbidden');
     case status >= 500:
-      return 'The CMS returned a server error. Please try again later.';
+      return language.t('error.server');
     default:
-      return `Unexpected response from the CMS (HTTP ${status}).`;
+      return language.t('error.unexpected', { status });
   }
 }
 

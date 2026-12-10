@@ -1,10 +1,10 @@
 <header class="header">
   <div class="container header__inner">
-    <a routerLink="/" class="brand" (click)="closeMenu()">
+    <a [routerLink]="'/' | localize" class="brand" (click)="closeMenu()">
       <span class="brand__mark" aria-hidden="true">CD</span>
       <span class="brand__text">
-        <strong>The Content Desk</strong>
-        <small>Umbraco Headless POC</small>
+        <strong>{{ 'brand.name' | t }}</strong>
+        <small>{{ 'brand.tagline' | t }}</small>
       </span>
     </a>
 
@@ -15,24 +15,36 @@
       aria-controls="main-nav"
       (click)="toggleMenu()"
     >
-      <span class="visually-hidden">Toggle navigation</span>
+      <span class="visually-hidden">{{ 'nav.toggle' | t }}</span>
       <span class="menu-toggle__bar"></span>
       <span class="menu-toggle__bar"></span>
       <span class="menu-toggle__bar"></span>
     </button>
 
-    <nav id="main-nav" class="nav" [class.nav--open]="menuOpen()" aria-label="Main">
+    <nav id="main-nav" class="nav" [class.nav--open]="menuOpen()" [attr.aria-label]="'nav.main' | t">
       @for (link of links; track link.path) {
         <a
-          [routerLink]="link.path"
+          [routerLink]="link.path | localize"
           routerLinkActive="nav__link--active"
           [routerLinkActiveOptions]="{ exact: link.exact }"
           class="nav__link"
           (click)="closeMenu()"
-          >{{ link.label }}</a
+          >{{ link.label | t }}</a
         >
       }
-      <a [href]="backofficeUrl" target="_blank" rel="noopener" class="nav__cms">Open Umbraco ↗</a>
+      <a [href]="backofficeUrl" target="_blank" rel="noopener" class="nav__cms">{{ 'nav.openCms' | t }}</a>
+      <span class="lang-switch" role="group" [attr.aria-label]="'nav.language' | t">
+        @for (item of switchLinks(); track item.language.code) {
+          <a
+            class="lang-switch__link"
+            [routerLink]="item.url"
+            [attr.hreflang]="item.language.culture"
+            [attr.lang]="item.language.culture"
+            (click)="closeMenu()"
+            >{{ item.language.label }}</a
+          >
+        }
+      </span>
     </nav>
   </div>
 </header>

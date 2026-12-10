@@ -1,6 +1,6 @@
 @let a = article();
 <article class="card">
-  <a class="card__media" [routerLink]="['/articles', a.slug]" tabindex="-1" aria-hidden="true">
+  <a class="card__media" [routerLink]="['/articles', a.slug] | localize" tabindex="-1" aria-hidden="true">
     @if (a.image; as image) {
       <img [src]="image.url" [alt]="image.alt" [width]="image.width" [height]="image.height" loading="lazy" />
     } @else {
@@ -9,23 +9,23 @@
   </a>
   <div class="card__body">
     @if (a.category; as category) {
-      <a class="chip" [routerLink]="['/categories', category.slug]">{{ category.name }}</a>
+      <a class="chip" [routerLink]="['/categories', category.slug] | localize">{{ category.name }}</a>
     }
     <h3 class="card__title">
-      <a [routerLink]="['/articles', a.slug]">{{ a.title }}</a>
+      <a [routerLink]="['/articles', a.slug] | localize">{{ a.title }}</a>
     </h3>
     @if (a.summary) {
       <p class="card__summary">{{ a.summary }}</p>
     }
     <div class="meta">
       @if (a.author) {
-        <span>By {{ a.author }}</span>
+        <span>{{ 'common.by' | t }} {{ a.author }}</span>
       }
       @if (a.author && a.publishedDate) {
         <span class="dot" aria-hidden="true"></span>
       }
       @if (a.publishedDate) {
-        <time [attr.datetime]="a.publishedDate">{{ a.publishedDate | date: 'MMM d, y' }}</time>
+        <time [attr.datetime]="a.publishedDate">{{ a.publishedDate | localDate }}</time>
       }
     </div>
   </div>

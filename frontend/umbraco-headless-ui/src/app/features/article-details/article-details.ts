@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { BehaviorSubject, combineLatest, map, of, switchMap, tap } from 'rxjs';
@@ -11,11 +10,14 @@ import { ArticleCardComponent } from '../../shared/components/article-card/artic
 import { LoadingComponent } from '../../shared/components/loading/loading';
 import { MessagePanelComponent } from '../../shared/components/message-panel/message-panel';
 import { ContentSourceComponent } from '../../shared/components/content-source/content-source';
+import { I18N_PIPES } from '../../core/i18n/i18n.pipes';
+import { LanguageService } from '../../core/i18n/language.service';
+import { pageTitle } from '../../core/i18n/language.routing';
 
 @Component({
   selector: 'app-article-details',
   imports: [
-    DatePipe,
+    ...I18N_PIPES,
     RouterLink,
     ArticleCardComponent,
     LoadingComponent,
@@ -29,17 +31,26 @@ import { ContentSourceComponent } from '../../shared/components/content-source/c
 export class ArticleDetailsComponent {
   private readonly api = inject(UmbracoApiService);
   private readonly title = inject(Title);
+  private readonly language = inject(LanguageService);
   private readonly reload$ = new BehaviorSubject<void>(undefined);
 
   /** `:slug` route parameter (bound by the router). */
   readonly slug = input.required<string>();
 
-  /** GET /content/item/articles/{slug}: route-based retrieval of a single Article. */
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.language.setAlternates(null));
+  }
+
+  /** GET /content/item/{lang}/articles/{slug}: route-based retrieval of a single Article. */
   protected readonly article = toSignal(
     combineLatest([toObservable(this.slug), this.reload$]).pipe(
       switchMap(([slug]) =>
         this.api.getArticle(slug).pipe(
-          tap((article) => this.title.setTitle(`${article.title} · The Content Desk`)),
+          tap((article) => {
+            this.title.setTitle(pageTitle(this.language, article.title));
+            // Lets the language switcher open this article's translated URL.
+            this.language.setAlternates(article.alternatePaths);
+          }),
           withLoadState(),
         ),
       ),

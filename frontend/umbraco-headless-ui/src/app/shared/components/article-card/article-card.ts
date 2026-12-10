@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Article } from '../../../core/models/article.model';
+import { I18N_PIPES } from '../../../core/i18n/i18n.pipes';
 
 @Component({
   selector: 'app-article-card',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, ...I18N_PIPES],
   templateUrl: './article-card.html',
   styleUrl: './article-card.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

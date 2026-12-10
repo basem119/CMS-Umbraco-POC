@@ -76,13 +76,32 @@
 }
 
 .nav__cms {
-  margin-left: 0.75rem;
+  margin-inline-start: 0.75rem;
   padding: 0.45rem 0.9rem;
   border-radius: 999px;
   border: 1px solid var(--color-accent);
   color: var(--color-accent);
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+/* Language switcher: the other language(s), in their own script. */
+.lang-switch {
+  display: flex;
+  margin-inline-start: 0.5rem;
+}
+
+.lang-switch__link {
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lang-switch__link:hover {
+  background: var(--color-accent);
 }
 
 .menu-toggle {

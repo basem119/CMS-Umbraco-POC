@@ -7,6 +7,7 @@ import { Article, ArticleContent } from '../models/article.model';
 import { Category, CategoryContent } from '../models/category.model';
 import { HomePage, HomePageContent } from '../models/home-page.model';
 import { ContentMapper } from './content-mappers';
+import { LanguageService } from '../i18n/language.service';
 
 export interface Paged<T> {
   total: number;
@@ -16,10 +17,13 @@ export interface Paged<T> {
 /**
  * Client for the Umbraco Content Delivery API v2.
  * The only way the frontend talks to the CMS; no custom backend endpoints are involved.
+ * Content comes in the current language: routes carry its prefix ("ar/articles/x") and every call
+ * sends Accept-Language (languageInterceptor).
  */
 @Injectable({ providedIn: 'root' })
 export class UmbracoApiService {
   private readonly http = inject(HttpClient);
+  private readonly language = inject(LanguageService);
   private readonly baseUrl = environment.umbraco.apiBaseUrl;
   readonly mapper = new ContentMapper(environment.umbraco.mediaBaseUrl);
 
@@ -59,9 +63,9 @@ export class UmbracoApiService {
   // POC-specific helpers (typed + mapped to view models)
   // ---------------------------------------------------------------------------
 
-  /** The root "Home" node (route "/"), with featured articles expanded so their images are included. */
+  /** The Home node of the current language (route "/en/", "/ar/"), featured articles expanded. */
   getHomePage(): Observable<HomePage> {
-    return this.getContentByRoute<HomePageContent['properties']>('/', 'properties[featuredArticles]').pipe(
+    return this.getContentByRoute<HomePageContent['properties']>(this.homeRoute(), 'properties[featuredArticles]').pipe(
       map((content) => this.mapper.homePage(content as HomePageContent)),
     );
   }
@@ -78,7 +82,7 @@ export class UmbracoApiService {
 
   /** A single article by its route segment, e.g. "understanding-umbraco". */
   getArticle(slug: string): Observable<Article> {
-    return this.getContentByRoute<ArticleContent['properties']>(`articles/${slug}`).pipe(
+    return this.getContentByRoute<ArticleContent['properties']>(`${this.language.code()}/articles/${slug}`).pipe(
       map((content) => this.mapper.article(content)),
     );
   }
@@ -92,9 +96,14 @@ export class UmbracoApiService {
 
   /** A single category by its route segment, e.g. "technology". */
   getCategory(slug: string): Observable<Category> {
-    return this.getContentByRoute<CategoryContent['properties']>(`categories/${slug}`).pipe(
+    return this.getContentByRoute<CategoryContent['properties']>(`${this.language.code()}/categories/${slug}`).pipe(
       map((content) => this.mapper.category(content)),
     );
+  }
+
+  /** CMS route of the Home node in the current language, e.g. "/ar/". */
+  homeRoute(): string {
+    return `/${this.language.code()}/`;
   }
 
   /** Raw Delivery API URL of an item, shown in the UI so the demo can open the JSON. */

@@ -7,13 +7,14 @@ import { LoadState, withLoadState } from '../../core/utils/load-state';
 import { ArticleCardComponent } from '../../shared/components/article-card/article-card';
 import { LoadingComponent } from '../../shared/components/loading/loading';
 import { MessagePanelComponent } from '../../shared/components/message-panel/message-panel';
+import { LocalizePipe, TranslatePipe } from '../../core/i18n/i18n.pipes';
 
 /** Page size for the Delivery API `take` parameter. */
 export const ARTICLES_PAGE_SIZE = 3;
 
 @Component({
   selector: 'app-articles',
-  imports: [RouterLink, ArticleCardComponent, LoadingComponent, MessagePanelComponent],
+  imports: [RouterLink, ArticleCardComponent, LoadingComponent, MessagePanelComponent, TranslatePipe, LocalizePipe],
   templateUrl: './articles.html',
   styleUrl: './articles.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

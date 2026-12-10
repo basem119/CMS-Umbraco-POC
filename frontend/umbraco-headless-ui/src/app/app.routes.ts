@@ -1,16 +1,23 @@
 ﻿import { Routes } from '@angular/router';
+import {
+  activateLanguage,
+  isSupportedLanguage,
+  redirectToPreferredLanguage,
+  redirectWithLanguagePrefix,
+} from './core/i18n/language.routing';
 
-// Angular routes mirror the CMS content routes (/articles/{slug}, /categories/{slug}),
-// so a CMS route path from the Delivery API can be used directly as an Angular link.
-export const routes: Routes = [
+// Angular routes mirror the CMS content routes, language prefix included (/en/articles/{slug},
+// /ar/categories/{slug}), so a CMS route path from the Delivery API can be used directly as a link.
+// Route titles are translation keys (see TranslatedTitleStrategy).
+const pageRoutes: Routes = [
   {
     path: '',
-    title: 'The Content Desk · Umbraco Headless POC',
+    title: 'brand.name',
     loadComponent: () => import('./features/home/home').then((m) => m.HomeComponent),
   },
   {
     path: 'articles',
-    title: 'Articles · The Content Desk',
+    title: 'nav.articles',
     loadComponent: () => import('./features/articles/articles').then((m) => m.ArticlesComponent),
   },
   {
@@ -28,7 +35,13 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    title: 'Not found · The Content Desk',
+    title: 'notFound.title',
     loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFoundComponent),
   },
+];
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: redirectToPreferredLanguage },
+  { path: ':lang', canMatch: [isSupportedLanguage], canActivate: [activateLanguage], children: pageRoutes },
+  { path: '**', redirectTo: redirectWithLanguagePrefix },
 ];

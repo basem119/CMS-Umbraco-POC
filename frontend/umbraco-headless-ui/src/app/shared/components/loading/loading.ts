@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { TranslatePipe } from '../../../core/i18n/i18n.pipes';
 
 @Component({
   selector: 'app-loading',
+  imports: [TranslatePipe],
   template: `
     <div class="loading" role="status" aria-live="polite">
       <span class="loading__spinner" aria-hidden="true"></span>
-      <span>{{ message() }}</span>
+      <span>{{ message() || ('common.loading' | t) }}</span>
     </div>
   `,
   styles: `
@@ -34,5 +36,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoadingComponent {
-  readonly message = input('Loading content from Umbraco…');
+  /** Defaults to "Loading content from Umbraco…" in the current language. */
+  readonly message = input<string>();
 }
