@@ -1,0 +1,25 @@
+{
+  "$schema": "../../umbraco-package-schema.json",
+  "name": "Identity Hub Backoffice Login",
+  "allowPublicAccess": true,
+  "extensions": [
+    {
+      "type": "authProvider",
+      "alias": "UmbracoHeadless.AuthProvider.IdentityHub",
+      "name": "Identity Hub Auth Provider",
+      "forProviderName": "Umbraco.IdentityHub",
+      "meta": {
+        "label": "Identity Hub",
+        "defaultView": {
+          "icon": "icon-cloud"
+        },
+        "behavior": {
+          "autoRedirect": false
+        },
+        "linking": {
+          "allowManualLinking": false
+        }
+      }
+    }
+  ]
+}

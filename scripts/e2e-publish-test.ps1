@@ -19,9 +19,9 @@ param([switch]$Cleanup)
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$backofficeBase = 'https://localhost:5001'                         # Backoffice / Management API (HTTPS only)
+$backofficeBase = 'https://localhost:5101'                         # Backoffice / Management API (HTTPS only)
 $mgmt = "$backofficeBase/umbraco/management/api/v1"
-$delivery = 'http://localhost:5000/umbraco/delivery/api/v2'          # public Content Delivery API
+$delivery = 'http://localhost:5100/umbraco/delivery/api/v2'          # public Content Delivery API
 $projectPath = Join-Path $PSScriptRoot '..\backend\UmbracoHeadless\UmbracoHeadless.csproj'
 $stateFile = Join-Path $PSScriptRoot '.e2e-article-key'
 $articleTypeKey = '6b1c3d5e-0a1f-4c2b-9d3e-1a2b3c4d5e02'            # fixed key of the "article" Document Type

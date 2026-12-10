@@ -4,12 +4,12 @@
 
 ## Before the demo (5 minutes of preparation)
 
-1. Start the backend: `cd backend/UmbracoHeadless; dotnet run`. Wait for `Now listening on: http://localhost:5000`.
+1. Start the backend: `cd backend/UmbracoHeadless; dotnet run`. Wait for `Now listening on: http://localhost:5100`.
 2. Start the frontend: `cd frontend/umbraco-headless-ui; npm start`.
 3. Open these browser tabs:
    1. http://localhost:4200 (Angular site)
-   2. https://localhost:5001/umbraco, logged in (Backoffice)
-   3. http://localhost:5000/umbraco/delivery/api/v2/content?filter=contentType:article (raw API; a JSON viewer extension helps)
+   2. https://localhost:5101/umbraco, logged in (Backoffice)
+   3. http://localhost:5100/umbraco/delivery/api/v2/content?filter=contentType:article (raw API; a JSON viewer extension helps)
 4. Optional: open `frontend/umbraco-headless-ui/src/app/core/services/umbraco-api.service.ts` in the IDE.
 5. If a previous run left a test article behind, run `./scripts/e2e-publish-test.ps1 -Cleanup` or delete it in the Backoffice.
 

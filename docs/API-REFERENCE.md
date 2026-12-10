@@ -4,12 +4,12 @@ All requests and responses in this document were executed against the running PO
 
 > Content keys (`id`) and media folders (`/media/xxxxxxxx/`) are generated during provisioning, so **they differ on every installation**. Look up your own IDs with the queries below (for example `filter=contentType:category`). The Document Type keys are fixed.
 
-**Base URL (development):** `http://localhost:5000/umbraco/delivery/api/v2`
-(also served on `https://localhost:5001/...`)
+**Base URL (development):** `http://localhost:5100/umbraco/delivery/api/v2`
+(also served on `https://localhost:5101/...`)
 
 * Read-only, public (`PublicAccess: true`), no API key or token.
 * Returns **published** content only.
-* OpenAPI document: `https://localhost:5001/umbraco/openapi/delivery.json` (UI: `/umbraco/openapi`).
+* OpenAPI document: `https://localhost:5101/umbraco/openapi/delivery.json` (UI: `/umbraco/openapi`).
 
 ## 1. Endpoints
 
@@ -230,7 +230,7 @@ The Angular Articles page uses `take=3` and `skip=(page-1)*3`.
 | 6 | `/content?…&skip=1&take=1&sort=publishedDate:desc` | 200 | `total: 3`, 1 item ("Understanding Umbraco") |
 | 7 | `/content?filter=contentType:article&filter=category:{technology}` | 200 | 2 Technology articles |
 | 8 | `/content/item/?expand=properties[featuredArticles]` | 200 | Featured articles with properties |
-| 9 | `http://localhost:5000/media/lscfgunx/headless-cms.jpg` | 200 | `image/jpeg`, 98,129 bytes |
+| 9 | `http://localhost:5100/media/lscfgunx/headless-cms.jpg` | 200 | `image/jpeg`, 98,129 bytes |
 | 10 | `/content?take=1` with `Origin: http://localhost:4200` | 200 | `Access-Control-Allow-Origin: http://localhost:4200` |
 | 11 | `/content?take=1` with `Origin: http://evil.example` | 200 | No CORS header, so the browser blocks the response |
 | 12 | Save (no publish) of a new article, then `/content?filter=contentType:article` | 200 | Total unchanged (3) |
@@ -242,7 +242,7 @@ Rows 12–14 come from [scripts/e2e-publish-test.ps1](../scripts/e2e-publish-tes
 ## 8. Media URLs
 
 * Media Picker values are **always arrays**, even for single-image pickers. Use `[0]`.
-* `url` is **relative to the CMS host**, e.g. `/media/lscfgunx/headless-cms.jpg`. The frontend prefixes it with `environment.umbraco.mediaBaseUrl` (`http://localhost:5000`), see `ContentMapper.mediaUrl()`.
+* `url` is **relative to the CMS host**, e.g. `/media/lscfgunx/headless-cms.jpg`. The frontend prefixes it with `environment.umbraco.mediaBaseUrl` (`http://localhost:5100`), see `ContentMapper.mediaUrl()`.
 * `width`, `height`, `bytes`, `extension` and `focalPoint`/`crops` are included, so image dimensions can be set in HTML (avoids layout shift).
 * Rich text may contain `/media/…` references. The frontend rewrites them to absolute URLs too.
 * Image-processing query strings (`?width=800`) are **HMAC-protected**: unsigned requests return `400`. This is Umbraco's secure default once `Imaging:HMACSecretKey` is set. The POC uses original images.

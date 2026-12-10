@@ -8,8 +8,8 @@ A standalone proof of concept that uses **Umbraco CMS 18** as a headless CMS and
 │  ASP.NET Core / .NET 10     │   /umbraco/delivery/api/v2/content…   │  standalone components    │
 │  SQLite                     │   /media/… (images)                   │  HttpClient + RxJS        │
 │  Backoffice (editors)       │                                       │  http://localhost:4200    │
-│  http://localhost:5000      │                                       └──────────────────────────┘
-│  https://localhost:5001     │
+│  http://localhost:5100      │                                       └──────────────────────────┘
+│  https://localhost:5101     │
 └────────────────────────────┘
 ```
 
@@ -79,7 +79,7 @@ On the first start Umbraco:
 2. Runs the POC **provisioning** (Development only): Data Types, Document Types, sample media and content, all published except one deliberate draft.
 3. Builds the Delivery API search index. **The first time, this takes about 1 minute after startup.** Until then the `/content` query endpoint returns `total: 0`, while `/content/item/...` already works.
 
-> If you skip the user-secrets, Umbraco shows its normal install wizard at `https://localhost:5001/umbraco/install`. Complete it and **restart** the app once so the provisioning runs.
+> If you skip the user-secrets, Umbraco shows its normal install wizard at `https://localhost:5101/umbraco/install`. Complete it and **restart** the app once so the provisioning runs.
 
 ### 2. Frontend (Angular)
 
@@ -94,12 +94,12 @@ npm start          # ng serve on http://localhost:4200
 | What | URL |
 |---|---|
 | Angular website | http://localhost:4200 |
-| Delivery API base | http://localhost:5000/umbraco/delivery/api/v2 |
-| Example: all articles | http://localhost:5000/umbraco/delivery/api/v2/content?filter=contentType:article |
-| OpenAPI UI (Development) | https://localhost:5001/umbraco/openapi |
-| Delivery API OpenAPI spec | https://localhost:5001/umbraco/openapi/delivery.json |
-| Umbraco Backoffice | **https**://localhost:5001/umbraco |
-| Media files | http://localhost:5000/media/... |
+| Delivery API base | http://localhost:5100/umbraco/delivery/api/v2 |
+| Example: all articles | http://localhost:5100/umbraco/delivery/api/v2/content?filter=contentType:article |
+| OpenAPI UI (Development) | https://localhost:5101/umbraco/openapi |
+| Delivery API OpenAPI spec | https://localhost:5101/umbraco/openapi/delivery.json |
+| Umbraco Backoffice | **https**://localhost:5101/umbraco |
+| Media files | http://localhost:5100/media/... |
 
 ## Configuration
 
@@ -121,7 +121,7 @@ Secrets (admin credentials and the imaging HMAC key that Umbraco generates) are 
 
 | File | Used by | `apiBaseUrl` |
 |---|---|---|
-| `environment.development.ts` | `ng serve` | `http://localhost:5000/umbraco/delivery/api/v2` |
+| `environment.development.ts` | `ng serve` | `http://localhost:5100/umbraco/delivery/api/v2` |
 | `environment.ts` | `ng build` (production) | `https://cms.example.com/...` (placeholder) |
 
 Only public values belong here: the file is shipped to the browser.
@@ -143,23 +143,39 @@ npx ng test --watch=false
 ./scripts/e2e-publish-test.ps1 -Cleanup
 ```
 
+## Backoffice login with Identity Hub (optional)
+
+Editors can sign in to the Backoffice with their **local Identity Hub** account (OpenID Connect, authorization code + PKCE). Umbraco's own login stays available. The code is in `backend/UmbracoHeadless/IdentityHubLogin/`, and the login button is in `App_Plugins/IdentityHubLogin/umbraco-package.json`.
+
+1. Run Identity Hub locally on **https://localhost:5000**. Umbraco therefore uses 5100/5101.
+2. Register the client once, from the repository root (local Docker database `ih-postgres` / `identityhub_local`):
+   ```powershell
+   ./scripts/register-identityhub-client.ps1
+   ```
+   This creates the `UmbracoHeadlessBackoffice` client in Identity Hub (redirect `https://localhost:5101/signin-oidc-identityhub`) and stores a new client secret in user-secrets (`IdentityHub:ClientSecret`). Re-running it rotates the secret.
+3. Start Umbraco, open https://localhost:5101/umbraco and choose **Identity Hub**.
+
+On the first login an Umbraco user is created (key = Identity Hub `UserId`). On every login its name, email and user groups are synced from Identity Hub roles through `IdentityHub:RoleMappings` in `appsettings.Development.json`. By default `SuperAdmin` maps to `admin`, and `Umbraco_Editor` and `CMS_ContentEditor` map to `editor`. A user with no mapped role sees an "access denied" page. Logging out of the Backoffice also ends the Identity Hub session. Remove the `IdentityHub` section (or empty `Authority`) to turn the feature off.
+
 ## Troubleshooting
 
 | Symptom | Cause / fix |
 |---|---|
 | `/content?filter=…` returns `{"total":0}` right after the first start | The Delivery API index is built about 1 minute after startup. Wait and retry. If it stays empty, Backoffice › Settings › Examine Management › `DeliveryApiContentIndex` › **Rebuild**. |
 | `SQLite Error 14: 'unable to open database file'` in the log on the very first start | Harmless: Umbraco probes for the database before the unattended install creates it. The install continues. |
-| Backoffice login fails on `http://localhost:5000/umbraco` | The Backoffice login (OpenIddict) only accepts HTTPS. Use **https://localhost:5001/umbraco** and run `dotnet dev-certs https --trust`. |
-| Angular shows "Cannot reach the Umbraco Content Delivery API" | The backend isn't running, or not on port 5000. Start it with `dotnet run` (the launch profile binds 5000/5001). |
+| Backoffice login fails on `http://localhost:5100/umbraco` | The Backoffice login (OpenIddict) only accepts HTTPS. Use **https://localhost:5101/umbraco** and run `dotnet dev-certs https --trust`. |
+| Angular shows "Cannot reach the Umbraco Content Delivery API" | The backend isn't running, or not on port 5100. Start it with `dotnet run` (the launch profile binds 5100/5101). |
 | Browser console shows a CORS error | Angular isn't running on `http://localhost:4200`. Add your origin to `Cors:AllowedOrigins` in `appsettings.Development.json`. |
 | New content doesn't appear | Check it is **published**, not just saved. Drafts are never returned. Then refresh the page: Angular doesn't cache. |
-| Address already in use (5000/5001/4200) | Stop the other process, or change `Properties/launchSettings.json` and the Angular environment file. |
+| Address already in use (5100/5101/4200) | Stop the other process, or change `Properties/launchSettings.json` and the Angular environment file. |
 | `?width=400` on a media URL returns 400 | Image-processing URLs must be HMAC-signed (secure default). The POC uses the original image URLs. |
+| Identity Hub login: "email … already belongs to another Umbraco user" | The Identity Hub user has the same email as an existing local Umbraco user (e.g. the install admin). Use another Identity Hub account, or change the local user's email. |
+| Identity Hub login: 500 at the challenge | Identity Hub isn't running on https://localhost:5000, or its dev certificate isn't trusted. |
 | Reset everything | Stop the backend, delete `backend/UmbracoHeadless/umbraco/Data` and `wwwroot/media`, then `dotnet run` again. |
 | `InvalidPropertyTypeAlias` | `name` is a reserved property alias in Umbraco. The Category uses `categoryName` instead (see CMS-SETUP.md). |
 
 ## Scope and deliberate limitations
 
-* **Independent:** no company repositories, shared libraries, databases, Identity Server, OpenIddict/Keycloak setup or custom auth. The only authentication is Umbraco's own Backoffice login for editors. The Delivery API is public, read-only and returns published content only.
+* **Independent:** no company repositories, shared libraries, databases or custom auth in the content path. Backoffice editors log in with Umbraco's own login or, optionally, a local Identity Hub account (see above). The Delivery API is public, read-only and returns published content only.
 * **No custom endpoints.** The two query extensions (`filter=category:` and `sort=publishedDate:`) plug into Umbraco's official Delivery API extension points and run inside the standard `/content` endpoint.
 * Single language (invariant content), no preview mode, no SSR. All of these are supported by Umbraco and Angular, but out of scope for this POC.

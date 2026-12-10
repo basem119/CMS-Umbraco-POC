@@ -7,7 +7,7 @@
                        │                                                │
                        ▼                                                ▼
    ┌────────────────────────────────────────┐            ┌──────────────────────────────┐
-   │ Umbraco Backoffice (https://…:5001)    │            │ Angular SPA (http://…:4200)  │
+   │ Umbraco Backoffice (https://…:5101)    │            │ Angular SPA (http://…:4200)  │
    │  - create / edit / publish content     │            │  - routing, layout, styling  │
    │  - Document Types, Data Types, media   │            │  - calls the Delivery API    │
    └──────────────┬─────────────────────────┘            └──────────────┬───────────────┘
@@ -112,6 +112,6 @@ Editor                Umbraco                                   Angular         
 | Code-based provisioning via Umbraco services | Reproducible. The same validation as the Backoffice. No third-party packages (such as uSync) needed for a POC. |
 | Category `name` property alias is `categoryName` | `name` is reserved in Umbraco (`InvalidPropertyTypeAlias`). |
 | Category filter as a Delivery API extension, not a custom endpoint | Keeps the single, standard API contract. The real `/content` endpoint gains `filter=category:{id}`. |
-| HTTPS port 5001 alongside HTTP 5000 | The required API URL is `http://localhost:5000`, but Umbraco's Backoffice login rejects plain HTTP. |
+| HTTPS port 5101 alongside HTTP 5100 | The required API URL is `http://localhost:5100`, but Umbraco's Backoffice login rejects plain HTTP. |
 | Original media URLs (no `?width=` resizing) | Umbraco requires HMAC-signed image-processing URLs once a key exists (secure default). The 1600×900 images are about 100 KB. |
 | Angular routes mirror CMS routes | `route.path` from the API maps 1:1 to an Angular URL. |

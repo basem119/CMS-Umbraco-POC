@@ -16,7 +16,7 @@ The changes made after that:
 | File | Change |
 |---|---|
 | `Program.cs` | CORS policy (origins from `Cors:AllowedOrigins`) and `app.UseCors(...)` |
-| `Properties/launchSettings.json` | Profile `UmbracoHeadless`: `http://localhost:5000;https://localhost:5001` |
+| `Properties/launchSettings.json` | Profile `UmbracoHeadless`: `http://localhost:5100;https://localhost:5101` |
 | `appsettings.json` | Delivery API settings (`Enabled`, `PublicAccess`, `RichTextOutputAsJson: false`, `Media`), empty CORS list, provisioning off |
 | `appsettings.Development.json` | SQLite connection string, CORS `http://localhost:4200`, provisioning on |
 | `Provisioning/*` | Creates the schema and sample content (see §3) |
@@ -41,11 +41,11 @@ All three user values must be set together, or Umbraco refuses to start. To see 
 
 ### Option B: install wizard
 
-Don't set the secrets. Run `dotnet run`, open `https://localhost:5001/umbraco/install`, and enter the name, email and password. Choose **SQLite** if asked. Then **restart** the app once so the provisioning runs.
+Don't set the secrets. Run `dotnet run`, open `https://localhost:5101/umbraco/install`, and enter the name, email and password. Choose **SQLite** if asked. Then **restart** the app once so the provisioning runs.
 
 ### Logging in to the Backoffice
 
-Open **https://localhost:5001/umbraco** and log in with the admin email and password.
+Open **https://localhost:5101/umbraco** and log in with the admin email and password.
 
 > The Backoffice must be opened over **HTTPS**. Its login (Umbraco's built-in OpenIddict server) rejects plain HTTP with "This server only accepts HTTPS requests". Run `dotnet dev-certs https --trust` once if the browser warns about the certificate.
 
@@ -155,7 +155,7 @@ To build the same schema by hand (e.g. on a clean install with `Provisioning:Ena
 
 ### Create a new article
 
-1. Open **https://localhost:5001/umbraco › Content**.
+1. Open **https://localhost:5101/umbraco › Content**.
 2. Hover over **Home › Articles**, click **…** (or **+**) › **Create › Article**.
 3. Fill in the fields:
    * **Name** (top of the editor). This becomes the URL segment, e.g. `my-new-article`.
@@ -163,7 +163,7 @@ To build the same schema by hand (e.g. on a clean install with `Provisioning:Ena
    * **Featured Image**: choose an image from *POC Images* or upload a new one.
    * **Author**, **Published Date**, **Category** (pick Technology or Business).
 4. Click **Save and publish**. Mandatory fields are validated first.
-5. Check: `http://localhost:5000/umbraco/delivery/api/v2/content?filter=contentType:article` now includes the article, and http://localhost:4200/articles shows it after a refresh.
+5. Check: `http://localhost:5100/umbraco/delivery/api/v2/content?filter=contentType:article` now includes the article, and http://localhost:4200/articles shows it after a refresh.
 
 **Save** without publishing stores a draft that the API will **not** return.
 

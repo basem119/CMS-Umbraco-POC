@@ -4,10 +4,10 @@ export const environment = {
   production: false,
   umbraco: {
     /** Umbraco Content Delivery API v2 base URL. */
-    apiBaseUrl: 'http://localhost:5000/umbraco/delivery/api/v2',
+    apiBaseUrl: 'http://localhost:5100/umbraco/delivery/api/v2',
     /** Origin that relative media URLs (e.g. "/media/abc/image.jpg") are resolved against. */
-    mediaBaseUrl: 'http://localhost:5000',
+    mediaBaseUrl: 'http://localhost:5100',
     /** Umbraco Backoffice. HTTPS: Umbraco's backoffice login (OpenIddict) rejects plain HTTP. */
-    backofficeUrl: 'https://localhost:5001/umbraco',
+    backofficeUrl: 'https://localhost:5101/umbraco',
   },
 };
